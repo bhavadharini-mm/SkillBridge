@@ -1,0 +1,37 @@
+SKILLBRIDGE — START HERE
+========================
+
+Bhava, code files-ல் எதையும் தேடி edit செய்ய வேண்டாம்.
+
+FIRST TIME SETUP
+1. ZIP file-ஐ Extract All செய்து ஒரு folder-ல் வைக்கவும்.
+2. Computer-ல் Node.js LTS install ஆகியிருக்க வேண்டும். இல்லையென்றால் https://nodejs.org/ சென்று LTS version install செய்யவும்.
+3. Internet connection ON-ல் இருக்கும்போது skillbridge folder-க்குள் உள்ள START-SKILLBRIDGE.bat-ஐ double-click செய்யவும்.
+4. முதல் முறையில் தேவையான packages தானாக install ஆகும். சில நிமிடங்கள் ஆகலாம்.
+5. இரண்டு terminal windows திறக்கும்; அவற்றை மூட வேண்டாம். Browser-ல் http://localhost:5173 திறக்கும்.
+
+NEXT TIME
+START-SKILLBRIDGE.bat-ஐ மட்டும் double-click செய்யவும். Packages ஏற்கெனவே இருந்தால் மீண்டும் install செய்யாது.
+
+DEMO FLOW
+1. Register செய்து Client account உருவாக்கவும்.
+2. வேறு browser/incognito window-ல் Register செய்து Freelancer account உருவாக்கவும்.
+3. Client account-ல் project post செய்யவும்.
+4. Freelancer account-ல் Explore Projects சென்று proposal submit செய்யவும்.
+5. Client account-க்கு திரும்பி proposal-ஐ accept செய்யவும்.
+6. Client Dashboard-ல் அந்த project-க்கு Open Workspace அழுத்தவும்.
+7. Freelancer account-ல் dashboard-ல் Open Workspace அழுத்தி GitHub repository URL மற்றும் delivery note submit செய்யவும்.
+8. Client workspace-ல் delivery-ஐ review செய்து demo payment status mark செய்து project complete செய்யவும்.
+9. Client Dashboard-ல் rating/review submit செய்யவும்.
+
+IMPORTANT
+- Project data local JSON files-ல் சேமிக்கப்படுகிறது. Demo data-ஐ மாற்றுவதற்கு முன் backup வைத்துக்கொள்ளவும்.
+- Payment status என்பது college demo simulation மட்டும்; உண்மையான பணம் செலுத்தப்படாது.
+- GitHub URL-ஐ submit செய்வது repository உருவாக்காது. Freelancer GitHub-ல் repository உருவாக்கி அதன் URL-ஐ paste செய்ய வேண்டும்.
+- Password reset email மற்றும் Admin login-க்கு private environment configuration தேவை; அவை default-ஆக configured இல்லை.
+- இது local college demo. Security hardening, real authentication, payment gateway, production hosting ஆகியவை செய்யாமல் public production-ல் deploy செய்ய வேண்டாம்.
+
+TROUBLESHOOTING
+- Browser page திறக்கவில்லை என்றால் இரண்டு terminal windows-ல் error message இருக்கிறதா பார்க்கவும்.
+- Port 5000 அல்லது 5173 already in use என்றால் அந்த port-ஐ பயன்படுத்தும் பழைய server window-ஐ close செய்து START-SKILLBRIDGE.bat மீண்டும் run செய்யவும்.
+- First-time package installation-க்கு internet தேவை.
