@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 
 import "dotenv/config";
 import crypto from "node:crypto";
-import nodemailer from "nodemailer";
+
 import rateLimit from "express-rate-limit";
 // env configuration
 const resetLimiter = rateLimit({
@@ -17,15 +17,31 @@ const resetLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const mailTransporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT) || 587,
-  secure: process.env.SMTP_SECURE === "true",
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+
+async function sendEmail({ to, subject, text, html }) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM || "SkillBridge <onboarding@resend.dev>",
+      to: [to],
+      subject,
+      text,
+      html,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Email sending failed");
+  }
+
+  return data;
+}
 const kycOtpStore = new Map();
 
 const kycOtpLimiter = rateLimit({
@@ -395,7 +411,7 @@ app.post("/api/forgot-password", resetLimiter, async (req, res) => {
 
       const baseUrl = process.env.APP_BASE_URL;
 
-      if (!baseUrl || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+     if (!baseUrl || !process.env.RESEND_API_KEY) {
         delete user.passwordResetTokenHash;
         delete user.passwordResetExpiresAt;
         saveUsers(users);
@@ -410,8 +426,8 @@ app.post("/api/forgot-password", resetLimiter, async (req, res) => {
       const resetLink = `${baseUrl.replace(/\/$/, "")}/reset-password?token=${encodeURIComponent(token)}`;
 
       try {
-        await mailTransporter.sendMail({
-          from: process.env.MAIL_FROM || process.env.SMTP_USER,
+        await sendEmail({
+       
           to: user.email,
           subject: "SkillBridge Password Reset",
           text: `We received a request to reset your SkillBridge password.
@@ -1730,41 +1746,40 @@ app.post("/api/kyc/send-otp", kycOtpLimiter, async (req, res) => {
     });
   }
 
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    return res.status(503).json({
-      message: "Email service is not configured.",
-    });
-  }
+  if (!process.env.RESEND_API_KEY) {
+  return res.status(503).json({
+    message: "Email service is not configured.",
+  });
+}
 
   const otp = String(crypto.randomInt(100000, 1000000));
-  const key = `${normalizedEmail}:${phoneNumber}`;
+const key = `${normalizedEmail}:${phoneNumber}`;
 
-  kycOtpStore.set(key, {
-    otpHash: crypto.createHash("sha256").update(otp).digest("hex"),
-    expiresAt: Date.now() + 10 * 60 * 1000,
-    attempts: 0,
-    verified: false,
+kycOtpStore.set(key, {
+  otpHash: crypto.createHash("sha256").update(otp).digest("hex"),
+  expiresAt: Date.now() + 10 * 60 * 1000,
+  attempts: 0,
+  verified: false,
+});
+
+try {
+  await sendEmail({
+    to: account.email,
+    subject: "SkillBridge KYC Email Verification",
+    text: `Your SkillBridge verification OTP is ${otp}. It expires in 10 minutes. Do not share this code with anyone.`,
   });
 
-  try {
-    await mailTransporter.sendMail({
-      from: process.env.MAIL_FROM || process.env.SMTP_USER,
-      to: account.email,
-      subject: "SkillBridge KYC Email Verification",
-      text: `Your SkillBridge verification OTP is ${otp}. It expires in 10 minutes. Do not share this code with anyone.`,
-    });
+  return res.json({
+    message: "OTP sent to your registered email address.",
+  });
+} catch (error) {
+  kycOtpStore.delete(key);
+  console.error("KYC OTP email failed:", error);
 
-    return res.json({
-      message: "OTP sent to your registered email address.",
-    });
-  } catch (error) {
-    kycOtpStore.delete(key);
-    console.error("KYC OTP email failed:", error);
-
-    return res.status(503).json({
-      message: "Could not send OTP email. Please try again.",
-    });
-  }
+  return res.status(503).json({
+    message: "Could not send OTP email. Please try again.",
+  });
+}
 });
 
 // Verify KYC email OTP
