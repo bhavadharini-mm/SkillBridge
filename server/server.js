@@ -189,8 +189,15 @@ app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
 
 function readJSON(filePath) {
   try {
+    // File இல்லையென்றால் புதிதாக உருவாக்கும்
+    if (!fs.existsSync(filePath)) {
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(filePath, "[]", "utf8");
+    }
+
     const data = fs.readFileSync(filePath, "utf8");
     const parsed = JSON.parse(data);
+
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
     console.error(`Error reading ${path.basename(filePath)}:`, error);
