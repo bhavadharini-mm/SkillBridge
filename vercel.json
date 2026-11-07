@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://skillbridge-hssk.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
