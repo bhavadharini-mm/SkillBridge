@@ -189,24 +189,44 @@ app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
 
 function readJSON(filePath) {
   try {
-    // File இல்லையென்றால் புதிதாக உருவாக்கும்
-    if (!fs.existsSync(filePath)) {
-      fs.mkdirSync(path.dirname(filePath), { recursive: true });
-      fs.writeFileSync(filePath, "[]", "utf8");
-    }
-
     const data = fs.readFileSync(filePath, "utf8");
     const parsed = JSON.parse(data);
 
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
+    if (error.code === "ENOENT") {
+      try {
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+
+        fs.writeFileSync(filePath, "[]", {
+          encoding: "utf8",
+          flag: "wx",
+        });
+
+        return [];
+      } catch (createError) {
+        if (createError.code === "EEXIST") {
+          return readJSON(filePath);
+        }
+
+        console.error("JSON file creation error:", createError);
+        return [];
+      }
+    }
+
     console.error(`Error reading ${path.basename(filePath)}:`, error);
     return [];
   }
 }
 
 function saveJSON(filePath, data) {
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+
+  fs.writeFileSync(
+    filePath,
+    JSON.stringify(data, null, 2),
+    "utf8"
+  );
 }
 function readUsers() {
   return readJSON(usersFile);
